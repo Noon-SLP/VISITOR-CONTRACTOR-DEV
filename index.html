@@ -1753,12 +1753,6 @@
     dict.ar.office_choose_file="اختر ملفاً";
     dict.en.office_submit_request="SUBMIT OFFICE VISITOR";
     dict.ar.office_submit_request="إرسال طلب زائر المكتب";
-    dict.en.outsider_submit_request="SUBMIT OUTSIDER REQUEST";
-    dict.ar.outsider_submit_request="إرسال طلب زائر المنشأة";
-    dict.en.facility_outsiders_link="Outsiders in our facility";
-    dict.ar.facility_outsiders_link="زوار من خارج المنشأة";
-    dict.en.facility_outsider_type_label="Outsiders in our facility";
-    dict.ar.facility_outsider_type_label="زوار من خارج المنشأة";
     dict.en.office_visitor="Office Visitor";
     dict.ar.office_visitor="زائر المكتب";
     dict.en.country_select="Select Country...";
@@ -5086,8 +5080,7 @@
     function isOfficeHostApprovalPending(record){
       if(!record)return false;
       var type=String(record.Type||'').trim().toLowerCase();
-      var requestKind=String(record.RequestKind||'').trim().toLowerCase();
-      if(type!=='office visitor'&&!(type==='visitor'&&requestKind==='facility outsider'))return false;
+      if(type!=='office visitor')return false;
       var approvalStatus=String(record.OfficeHostApprovalStatus||'').trim().toLowerCase();
       return !!approvalStatus&&approvalStatus!=='approved';
     }
@@ -5550,9 +5543,7 @@
       function updateOfficeRequestMode(){
         const requestType=document.getElementById('req-type');
         const isOfficeVisitor=!!(requestType&&requestType.value==='Visitor'&&country.select.value==='KSA'&&requestLocation.value==='RUH01 OFFICE');
-        const isFacilityOutsider=!!(requestType&&requestType.value==='Visitor'&&requestType.dataset.visitorDestination==='outsider'&&country.select.value==='KSA'&&requestLocation.value==='RUH01');
-        const isSpecialVisitor=isOfficeVisitor||isFacilityOutsider;
-        if(isSpecialVisitor&&!officeModeIsActive){
+        if(isOfficeVisitor&&!officeModeIsActive){
           var officeName=document.getElementById('req-office-name');
           var officeIdNumber=document.getElementById('req-office-id-number');
           var portalName=document.getElementById('req-vname');
@@ -5560,13 +5551,13 @@
           if(officeName&&!officeName.value&&portalName)officeName.value=portalName.value.trim();
           if(officeIdNumber&&!officeIdNumber.value&&portalIdNumber)officeIdNumber.value=portalIdNumber.value.trim();
         }
-        officeModeIsActive=isSpecialVisitor;
-        if(requestCard)requestCard.classList.toggle('office-request-mode',isSpecialVisitor);
-        officeFields.classList.toggle('hidden',!isSpecialVisitor);
-        countryFacilityRow.classList.toggle('hidden',isSpecialVisitor);
-        requestLocationGroup.classList.toggle('hidden',isSpecialVisitor||requestLocation.dataset.hasFacilities!=='true');
-        if(!isSpecialVisitor)clearOfficeRequestVehiclePicture();
-        if(submitButton)submitButton.textContent=isFacilityOutsider?t('outsider_submit_request'):isOfficeVisitor?t('office_submit_request'):t('submit_approval');
+        officeModeIsActive=isOfficeVisitor;
+        if(requestCard)requestCard.classList.toggle('office-request-mode',isOfficeVisitor);
+        officeFields.classList.toggle('hidden',!isOfficeVisitor);
+        countryFacilityRow.classList.toggle('hidden',isOfficeVisitor);
+        requestLocationGroup.classList.toggle('hidden',isOfficeVisitor||requestLocation.dataset.hasFacilities!=='true');
+        if(!isOfficeVisitor)clearOfficeRequestVehiclePicture();
+        if(submitButton)submitButton.textContent=isOfficeVisitor?t('office_submit_request'):t('submit_approval');
         toggleDateFields();
       }
       function updateRequestLocation(){
@@ -5690,10 +5681,6 @@
         });
         requestType.addEventListener('change',function(){
           if(requestType.value==='Visitor'){
-            if(requestType.dataset.visitorDestination==='outsider'){
-              updateOfficeRequestMode();
-              return;
-            }
             requestType.dataset.visitorDestination='';
             document.body.style.overflow='hidden';
             visitorChoiceModal.classList.remove('hidden');
@@ -5812,7 +5799,6 @@
           if(mc)mc.style.margin='0';
   
           if(currentUser.role==='ops'){
-            configureOpsOutsiderSidebar();
             switchMainView('ops');
             let cachedPasses=[];
             lockedPassesData=[];
@@ -6089,53 +6075,6 @@
     }
     function toggleFullScreen(){const d=document,de=d.documentElement;const req=de.requestFullscreen||de.mozRequestFullScreen||de.webkitRequestFullScreen||de.msRequestFullscreen;const exit=d.exitFullscreen||d.mozCancelFullScreen||d.webkitExitFullscreen||d.msExitFullscreen;try{if(!d.fullscreenElement&&!d.mozFullScreenElement&&!d.webkitFullscreenElement&&!d.msFullscreenElement){if(req)Promise.resolve(req.call(de)).catch(function(e){console.warn('Fullscreen request failed:',e);});else alert("Fullscreen not supported");}else if(exit)Promise.resolve(exit.call(d)).catch(function(e){console.warn('Exiting fullscreen failed:',e);});}catch(e){console.warn('Fullscreen operation failed:',e);alert("Fullscreen is unavailable in this browser.");}}
     function toggleSidebar(){const sb=document.getElementById('sidebar');if(!sb)return;sb.classList.toggle('minimized');const isMinimized=sb.classList.contains('minimized');document.body.classList.toggle('sidebar-minimized',isMinimized);const button=sb.querySelector('.toggle-btn');if(button)button.setAttribute('aria-expanded',String(!isMinimized));}
-    function configureOpsOutsiderSidebar(){
-      var sidebar=document.getElementById('sidebar');
-      var nav=sidebar&&sidebar.querySelector('.sidebar-nav');
-      if(!sidebar||!nav)return;
-      var link=document.getElementById('nav-sidebar-outsiders');
-      if(!link){
-        link=document.createElement('a');
-        link.id='nav-sidebar-outsiders';
-        link.setAttribute('aria-label',t('facility_outsiders_link'));
-        link.innerHTML='<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1"></path><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20"></path></svg></span><span class="nav-text" data-i18n="facility_outsiders_link"></span>';
-        nav.appendChild(link);
-      }
-      link.href='https://noon-slp.github.io/VISITOR-CONTRACTOR-DEV/Outside/';
-      link.target='_blank';
-      link.rel='noopener noreferrer';
-      var label=link.querySelector('.nav-text');
-      if(label)label.textContent=t('facility_outsiders_link');
-      link.title=t('facility_outsiders_link');
-      nav.querySelectorAll('a').forEach(function(item){
-        if(item.id.indexOf('nav-sidebar-')===0)item.classList.toggle('hidden',item!==link);
-        item.classList.toggle('active',item===link);
-      });
-      sidebar.style.display='flex';
-      sidebar.classList.remove('minimized');
-      document.body.classList.remove('sidebar-minimized');
-    }
-    function openFacilityOutsiderRequest(){
-      if(!currentUser||currentUser.role!=='ops')return;
-      var requestType=document.getElementById('req-type');
-      var country=document.getElementById('req-country');
-      var facility=document.getElementById('req-location');
-      if(!requestType||!country||!facility){
-        alert('The Outsiders request form is unavailable. Refresh the app and try again.');
-        return;
-      }
-      country.value='KSA';
-      country.dispatchEvent(new Event('change',{bubbles:true}));
-      facility.value='RUH01';
-      requestType.dataset.visitorDestination='outsider';
-      requestType.value='Visitor';
-      requestType.dispatchEvent(new Event('change',{bubbles:true}));
-      document.querySelectorAll('.sidebar-nav a').forEach(function(item){item.classList.remove('active');});
-      var link=document.getElementById('nav-sidebar-outsiders');
-      if(link)link.classList.add('active');
-      var requestCard=document.getElementById('request-form-card');
-      if(requestCard)requestCard.scrollIntoView({behavior:'smooth',block:'start'});
-    }
     const appLayout=document.getElementById('app-layout');
     if(appLayout)appLayout.addEventListener('click',function(event){if(event.target===appLayout&&window.innerWidth<=760&&!document.body.classList.contains('sidebar-minimized'))toggleSidebar();});
     function logout(){
@@ -6192,8 +6131,7 @@
       const selectedTypeButton=document.querySelector('#req-type-actions [data-request-type="'+type+'"]');
       const visitorDestination=te.dataset.visitorDestination||'';
       const isOfficeFacility=!!(country&&country.value==='KSA'&&facility&&facility.value==='RUH01 OFFICE');
-      const isFacilityOutsider=type==='Visitor'&&visitorDestination==='outsider'&&country&&country.value==='KSA'&&facility&&facility.value==='RUH01';
-      const visitorTicketRequired=type==='Visitor'&&!isOfficeFacility&&!isFacilityOutsider;
+      const visitorTicketRequired=type==='Visitor'&&!isOfficeFacility;
       const contractorTicketRequired=type==='Contractor';
       if(requestCard)requestCard.classList.toggle('request-type-unselected',!type);
       if(backButton)backButton.classList.toggle('hidden',!type);
@@ -6205,7 +6143,7 @@
           const label=type==='Contractor'
             ?'warehouse_contractor_type_label'
             :type==='Visitor'
-              ?(visitorDestination==='outsider'?'facility_outsider_type_label':visitorDestination==='office'?'office_visitor_type_label':'warehouse_type_label')
+              ?(visitorDestination==='office'?'office_visitor_type_label':'warehouse_type_label')
               :'';
           if(label){
             currentTypeLabel.setAttribute('data-i18n',label);
@@ -6240,10 +6178,6 @@
       document.querySelectorAll('.sidebar-nav a').forEach(function(a){a.classList.remove('active');});
       const an=document.getElementById('nav-sidebar-'+vId);
       if(an)an.classList.add('active');
-      if(vId==='ops'&&currentUser&&currentUser.role==='ops'){
-        const outsiderLink=document.getElementById('nav-sidebar-outsiders');
-        if(outsiderLink)outsiderLink.classList.add('active');
-      }
       const sb=document.getElementById('sidebar');
       if(window.innerWidth<=900&&sb&&!sb.classList.contains('minimized'))toggleSidebar();
       updateAdminPendingBadges(countPendingAccessRequests(globalAdminData),facilityAdminPendingCount);
@@ -6551,8 +6485,7 @@
     function createOfficePassId(){
       return 'NOON-'+Math.floor(100000+Math.random()*900000);
     }
-    async function submitKsaOfficeRequest(isFacilityOutsider){
-      isFacilityOutsider=!!isFacilityOutsider;
+    async function submitKsaOfficeRequest(){
       var nameInput=document.getElementById('req-office-name');
       var idInput=document.getElementById('req-office-id-number');
       var startInput=document.getElementById('req-office-date-from');
@@ -6565,8 +6498,8 @@
       if(!nameInput||!idInput||!startInput||!endInput||!contactInput||!invitedInput||!officeHostEmailInput||!idPhotoInput||!button)return;
       var country=document.getElementById('req-country');
       var facility=document.getElementById('req-location');
-      if(!country||country.value!=='KSA'||!facility||facility.value!==(isFacilityOutsider?'RUH01':'RUH01 OFFICE'))return alert(isFacilityOutsider?'Choose KSA and RUH01 to submit an Outsiders request.':'Choose KSA and RUH01 OFFICE to submit an Office Visitor request.');
-      if(!nameInput.value.trim()||!idInput.value.trim()||!startInput.value||!endInput.value||!contactInput.value.trim()||!invitedInput.value.trim()||!officeHostEmailInput.value.trim())return alert(isFacilityOutsider?'Complete all required Outsiders request details.':'Complete all required Office Visitor details.');
+      if(!country||country.value!=='KSA'||!facility||facility.value!=='RUH01 OFFICE')return alert('Choose KSA and RUH01 OFFICE to submit an Office Visitor request.');
+      if(!nameInput.value.trim()||!idInput.value.trim()||!startInput.value||!endInput.value||!contactInput.value.trim()||!invitedInput.value.trim()||!officeHostEmailInput.value.trim())return alert('Complete all required Office Visitor details.');
       var officeHostEmail=officeHostEmailInput.value.trim().toLowerCase();
       if(!/^[^\s@]+@noon\.com$/i.test(officeHostEmail))return alert('Enter the host email using a @noon.com address.');
       if(endInput.value<startInput.value)return alert('The visit end date cannot be before the start date.');
@@ -6604,7 +6537,7 @@
       var cacheKey='cached_passes_'+email;
       var cachedPasses=[];
       try{cachedPasses=JSON.parse(localStorage.getItem(cacheKey)||'[]');if(!Array.isArray(cachedPasses))cachedPasses=[];}catch(cacheError){cachedPasses=[];}
-      var optimisticPass={UniqueID:passId,VisitorName:nameInput.value.trim()+' (ID: '+idInput.value.trim()+')',Type:isFacilityOutsider?'Visitor':'Office Visitor',Location:isFacilityOutsider?'RUH01':'RUH01 OFFICE',RequestKind:isFacilityOutsider?'Facility Outsider':'',StartDate:startInput.value,EndDate:endInput.value,Status:'Pending',HostEmail:email,OfficeHostEmail:officeHostEmail,OfficeHostApprovalStatus:'Pending'};
+      var optimisticPass={UniqueID:passId,VisitorName:nameInput.value.trim()+' (ID: '+idInput.value.trim()+')',Type:'Office Visitor',Location:'RUH01 OFFICE',StartDate:startInput.value,EndDate:endInput.value,Status:'Pending',HostEmail:email,OfficeHostEmail:officeHostEmail,OfficeHostApprovalStatus:'Pending'};
       cachedPasses.push(optimisticPass);
       localStorage.setItem(cacheKey,JSON.stringify(cachedPasses));
       renderMyPasses(cachedPasses);
@@ -6620,13 +6553,12 @@
           return member;
         }));
         var payload={
-          action:isFacilityOutsider?'facility_outsider_submit':'office_submit_expected',
+          action:'office_submit_expected',
           requestId:passId,
           UniqueID:passId,
           location:facility.value,
-          requestKind:isFacilityOutsider?'Facility Outsider':'',
           country:'KSA',
-          facility:isFacilityOutsider?'RUH01':'RUH01 OFFICE',
+          facility:'RUH01 OFFICE',
           hostName:currentUser.name||'Visitor Portal',
           hostEmail:email,
           officeHostEmail:officeHostEmail,
@@ -6657,18 +6589,18 @@
         var requestMembers=document.getElementById('req-office-members');
         if(requestMembers)requestMembers.textContent='';
         await loadMyPasses(true,false);
-        if(!isFacilityOutsider)refreshKsaOfficeVisitors(true);
-        alert((isFacilityOutsider?'Outsiders':'Office Visitor')+' request sent to '+officeHostEmail+' for approval. The QR pass will be valid after the host approves it.');
+        refreshKsaOfficeVisitors(true);
+        alert('Office Visitor request sent to '+officeHostEmail+' for approval. The QR pass will be valid after the host approves it.');
       }catch(error){
         var remaining=cachedPasses.filter(function(pass){return String(pass.UniqueID)!==passId;});
         localStorage.setItem(cacheKey,JSON.stringify(remaining));
         renderMyPasses(remaining);
-        console.error(isFacilityOutsider?'[Facility outsiders] Request submission failed.':'[Office visitors] Request submission failed.',error);
-        alert((isFacilityOutsider?'Outsiders':'Office Visitor')+' request failed: '+(error&&error.message?error.message:'Unknown error'));
+        console.error('[Office visitors] Request submission failed.',error);
+        alert('Office Visitor request failed: '+(error&&error.message?error.message:'Unknown error'));
       }finally{
         endPleaseWait();
         button.disabled=false;
-        button.textContent=isFacilityOutsider?t('outsider_submit_request'):t('office_submit_request');
+        button.textContent=t('office_submit_request');
       }
     }
     async function waitForCreatedPass(requestId){
@@ -6688,11 +6620,8 @@
       var requestFacility=document.getElementById('req-location');
       var requestType=document.getElementById('req-type');
       if(!requestType||!requestType.value)return alert('Please choose a type.');
-      if(requestType.value==='Visitor'&&requestType.dataset.visitorDestination==='outsider'&&requestCountry&&requestFacility&&requestCountry.value==='KSA'&&requestFacility.value==='RUH01'){
-        return submitKsaOfficeRequest(true);
-      }
       if(requestType.value==='Visitor'&&requestCountry&&requestFacility&&requestCountry.value==='KSA'&&requestFacility.value==='RUH01 OFFICE'){
-        return submitKsaOfficeRequest(false);
+        return submitKsaOfficeRequest();
       }
       ka=!!ka;
       const ti=requestType;
