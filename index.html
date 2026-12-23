@@ -1301,7 +1301,7 @@
     <script>
       async function adminApproveLeadDeviceAdd(passId,button){if(!confirm('Approve the lead additional device?'))return;if(button)button.disabled=true;try{await appsScriptAction({action:'approve_lead_device_add',id:passId});localStorage.removeItem('cached_admin_data');refreshMemberView(passId,'device-add');}catch(error){alert('Lead device approval failed: '+error.message);if(button)button.disabled=false;}}
       async function adminRejectLeadDeviceAdd(passId,button){if(!confirm('Reject the lead additional device request?'))return;if(button)button.disabled=true;try{await appsScriptAction({action:'reject_lead_device_add',id:passId});localStorage.removeItem('cached_admin_data');refreshMemberView(passId,'device-add');}catch(error){alert('Lead device rejection failed: '+error.message);if(button)button.disabled=false;}}
-    const SCRIPT_URL='https://script.google.com/macros/s/AKfycby6SBhfL178bNFOQbOeMldvLGfjcf5uP2eB4_MvgZhVhRGS8E5h6EKcA04r8ngrGi9E/exec';
+    const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxyQ4kGKgsNS076UvKCk0ezCVSzp2DlqYobiprd8Qrvt5oJBWrVlszD7-jm2mOYtsTUvg/exec';
     function freshScriptUrl(){return SCRIPT_URL+'?cacheBust='+Date.now()+'-'+Math.random().toString(36).slice(2);}
     var appVersionFingerprint=null;
     var appUpdateCheckInFlight=false;
@@ -6097,15 +6097,13 @@
       if(!link){
         link=document.createElement('a');
         link.id='nav-sidebar-outsiders';
-        link.href='#';
         link.setAttribute('aria-label',t('facility_outsiders_link'));
         link.innerHTML='<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1"></path><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5V20"></path></svg></span><span class="nav-text" data-i18n="facility_outsiders_link"></span>';
-        link.addEventListener('click',function(event){
-          event.preventDefault();
-          openFacilityOutsiderRequest();
-        });
         nav.appendChild(link);
       }
+      link.href='https://noon-slp.github.io/VISITOR-CONTRACTOR-OUTSIDERS-TEST/';
+      link.target='_blank';
+      link.rel='noopener noreferrer';
       var label=link.querySelector('.nav-text');
       if(label)label.textContent=t('facility_outsiders_link');
       link.title=t('facility_outsiders_link');
